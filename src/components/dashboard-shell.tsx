@@ -132,7 +132,7 @@ function Overview() {
     <>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brand">Tuesday, December 18, 2026</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brand">Friday, December 18, 2026</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-[30px]">Good morning. Here&apos;s your business pulse.</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Your growth, conversations and sales operations will come together here as you connect your business.</p>
         </div>

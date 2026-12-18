@@ -27,13 +27,13 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 | P1-02 | Define system architecture | Architecture document covering boundaries, data, integrations, security and open decisions | Complete — baseline documented; decisions remain open |
 | P1-03 | Define staged roadmap | This roadmap with task IDs, acceptance criteria and honest statuses | Complete |
 | P1-04 | Choose app scaffold conventions | Next.js 15.5.9, React 19.1.1, TypeScript 5.9.3, Tailwind CSS 3.4.17, Node.js 22 LTS, npm; lint/typecheck/build scripts defined | Complete — versions and conventions recorded in package.json and README |
-| P1-05 | Scaffold Next.js application | App scaffold and dashboard committed; local start and production build still require verification | In progress — code committed, runtime checks pending |
+| P1-05 | Scaffold Next.js application | App scaffold and dashboard committed; local start and production build verified | In progress — local install, lint, typecheck and production build passed; dev-server smoke test pending |
 | P1-06 | Define Supabase environments and schema | SQL migrations for tenant, membership and initial core entities; local/staging setup documented | Not started |
 | P1-07 | Implement authentication and tenant authorization | Sign-in flow, membership checks and RLS tests prove cross-tenant isolation | Not started |
 | P1-08 | Establish n8n development environment | Reproducible local setup, persistent state, documented webhook access and credential handling | Not started |
 | P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Not started |
-| P1-10 | Build initial dashboard shell | Responsive dashboard shell, navigation and honest empty states | In progress — UI scaffold committed; auth/organization context comes in P1-07 |
-| P1-11 | Phase 1 verification | Setup instructions followed from clean checkout; lint, typecheck, build and security checks pass | Not started |
+| P1-10 | Build initial dashboard shell | Responsive dashboard shell, navigation and honest empty states | In progress — UI scaffold committed and production build passed; auth/organization context comes in P1-07 |
+| P1-11 | Phase 1 verification | Setup instructions followed from clean checkout; lint, typecheck, build and security checks pass | In progress — lint, typecheck and production build passed locally; dependency audit and dev-server smoke test remain |
 
 ## Working agreement
 
@@ -48,6 +48,6 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 
 ## Current next task
 
-**P1-05 — Verify the application scaffold locally.**
+**P1-05 / P1-11 — Finish local verification.**
 
-Check out `feat/phase-1-app-foundation`, run `npm install`, `npm run lint`, `npm run typecheck`, and `npm run build`. Resolve any errors before proceeding to Supabase schema and tenant security.
+The user has successfully run npm install, npm run lint, npm run typecheck and npm run build on Windows. Next, smoke-test the development server with npm run dev, inspect the dependency audit findings, and confirm the workspace-root warning is resolved before moving to Supabase schema and tenant security.

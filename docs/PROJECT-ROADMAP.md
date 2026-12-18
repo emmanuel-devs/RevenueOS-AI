@@ -28,7 +28,7 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 | P1-03 | Define staged roadmap | This roadmap with task IDs, acceptance criteria and honest statuses | Complete |
 | P1-04 | Choose app scaffold conventions | Next.js 15.5.31, React 19.1.1, TypeScript 5.9.3, Tailwind CSS 3.4.17; npm scripts and dependency policy recorded | Complete |
 | P1-05 | Scaffold Next.js application | App scaffold, responsive dashboard, local start smoke test and production build verified | Complete — dashboard opened locally; production build passed |
-| P1-06 | Define Supabase environments and schema | SQL migrations for organizations, memberships and initial tenant-owned entities; local/staging setup documented | Not started — next task |
+| P1-06 | Define Supabase environments and schema | Versioned migration for organizations, memberships, business profiles, roles and initial RLS policies; development setup documented; apply migration and verify isolation locally | In progress — migration and setup docs committed; pending CLI apply and RLS verification |
 | P1-07 | Implement authentication and tenant authorization | Sign-in flow, server-side membership checks and RLS tests prove cross-tenant isolation | Not started |
 | P1-08 | Establish n8n development environment | Reproducible local setup, persistent state, documented webhook access and credential handling | Not started |
 | P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Not started |
@@ -50,4 +50,4 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 
 **P1-06 — Define Supabase environments and schema.**
 
-Start by confirming the Supabase project/environment setup. Then design versioned SQL migrations for organizations, memberships, roles, and the initial business entities. Review every tenant relationship and RLS policy before enabling application access. Keep authentication implementation in P1-07; do not treat schema creation alone as proof of tenant isolation.
+A development project has been provisioned. The first versioned migration and setup guide are committed on the Supabase foundation branch. Next: apply the migration using the Supabase CLI, inspect the resulting schema, add/execute tenant-isolation tests, and only then mark P1-06 complete. Keep authentication implementation in P1-07.

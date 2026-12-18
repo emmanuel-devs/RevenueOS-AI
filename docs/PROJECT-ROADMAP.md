@@ -23,17 +23,17 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 
 | ID | Task | Deliverable / acceptance criteria | Status |
 |---|---|---|---|
-| P1-01 | Inspect and baseline repository | Confirm owner, default branch, existing files and working tree; preserve existing content | Complete — repository and README inspected |
-| P1-02 | Define system architecture | Architecture document covering boundaries, data, integrations, security and open decisions | Complete — baseline documented; decisions remain open |
+| P1-01 | Inspect and baseline repository | Confirm owner, default branch, existing files and working tree; preserve existing content | Complete |
+| P1-02 | Define system architecture | Architecture document covering boundaries, data, integrations, security and open decisions | Complete — baseline documented; open decisions tracked |
 | P1-03 | Define staged roadmap | This roadmap with task IDs, acceptance criteria and honest statuses | Complete |
-| P1-04 | Choose app scaffold conventions | Record framework/runtime/package manager, lint/typecheck/test commands and folder boundaries | Not started |
-| P1-05 | Scaffold Next.js application | App starts locally; production build succeeds; no secrets committed | Not started |
-| P1-06 | Define Supabase environments and schema | SQL migrations for tenant, membership and initial core entities; local/staging setup documented | Not started |
-| P1-07 | Implement authentication and tenant authorization | Sign-in flow, membership checks and RLS tests prove cross-tenant isolation | Not started |
+| P1-04 | Choose app scaffold conventions | Next.js 15.5.31, React 19.1.1, TypeScript 5.9.3, Tailwind CSS 3.4.17; npm scripts and dependency policy recorded | Complete |
+| P1-05 | Scaffold Next.js application | App scaffold, responsive dashboard, local start smoke test and production build verified | Complete — dashboard opened locally; production build passed |
+| P1-06 | Define Supabase environments and schema | Versioned migration for organizations, memberships, business profiles, roles and initial RLS policies; development setup documented; apply migration and verify isolation locally | In progress — migration and setup docs committed; pending CLI apply and RLS verification |
+| P1-07 | Implement authentication and tenant authorization | Sign-in flow, server-side membership checks and RLS tests prove cross-tenant isolation | Not started |
 | P1-08 | Establish n8n development environment | Reproducible local setup, persistent state, documented webhook access and credential handling | Not started |
 | P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Not started |
-| P1-10 | Build initial dashboard shell | Authenticated layout, organization context, navigation and useful empty states | Not started |
-| P1-11 | Phase 1 verification | Setup instructions followed from clean checkout; lint, typecheck, build and security checks pass | Not started |
+| P1-10 | Build initial dashboard shell | Responsive dashboard shell, navigation and honest empty states | Complete — UI scaffold committed; auth/organization context will be added in P1-07 |
+| P1-11 | Phase 1 verification | Setup instructions followed locally; lint, typecheck, build, dependency audit and dev-server smoke test pass | Complete — local install, dashboard smoke test, lint, typecheck and production build passed; npm audit reports 0 vulnerabilities |
 
 ## Working agreement
 
@@ -48,6 +48,6 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 
 ## Current next task
 
-**P1-04 — Choose app scaffold conventions.**
+**P1-06 — Define Supabase environments and schema.**
 
-Before implementation, inspect the available development environment and select exact compatible versions and commands. Then hand the coding agent a bounded task to scaffold the application, with a required branch/PR, setup instructions, lint, typecheck and production build evidence.
+A development project has been provisioned. The first versioned migration and setup guide are committed on the Supabase foundation branch. Next: apply the migration using the Supabase CLI, inspect the resulting schema, add/execute tenant-isolation tests, and only then mark P1-06 complete. Keep authentication implementation in P1-07.

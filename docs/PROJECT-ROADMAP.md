@@ -1,7 +1,7 @@
 # RevenueOS AI — Project Roadmap
 
 **Project status:** Phase 1 — Platform foundation
-**Tracker updated:** 2026-12-18
+**Tracker updated:** 2026-12-19
 **Rule:** A task is complete only when its deliverable exists and its acceptance checks have passed.
 
 ## Product goal
@@ -28,7 +28,7 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 | P1-03 | Define staged roadmap | This roadmap with task IDs, acceptance criteria and honest statuses | Complete |
 | P1-04 | Choose app scaffold conventions | Next.js 15.5.31, React 19.1.1, TypeScript 5.9.3, Tailwind CSS 3.4.17; npm scripts and dependency policy recorded | Complete |
 | P1-05 | Scaffold Next.js application | App scaffold, responsive dashboard, local start smoke test and production build verified | Complete — dashboard opened locally; production build passed |
-| P1-06 | Define Supabase environments and schema | Versioned migration for organizations, memberships, business profiles, roles and initial RLS policies; development setup documented; apply migration and verify isolation locally | In progress — migration and setup docs committed; pending CLI apply and RLS verification |
+| P1-06 | Define Supabase environments and schema | Hosted Supabase project configured; versioned migration applied; organizations, memberships, business profiles, roles and initial RLS policies created; setup documented; core cross-tenant isolation checks pass | Complete — hosted migration applied and remote history synchronized; disposable two-user RLS test passed 8/8 checks (owner membership trigger, own-profile creation, cross-tenant organization/profile reads blocked, cross-tenant organization update blocked, direct client membership writes blocked). Test data and disposable Auth users deleted. Scope: initial tables and tested operations only; expand tests as schema and roles grow |
 | P1-07 | Implement authentication and tenant authorization | Sign-in flow, server-side membership checks and RLS tests prove cross-tenant isolation | Not started |
 | P1-08 | Establish n8n development environment | Reproducible local setup, persistent state, documented webhook access and credential handling | Not started |
 | P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Not started |
@@ -48,6 +48,6 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 
 ## Current next task
 
-**P1-06 — Define Supabase environments and schema.**
+**P1-07 — Implement authentication and tenant authorization.**
 
-A development project has been provisioned. The first versioned migration and setup guide are committed on the Supabase foundation branch. Next: apply the migration using the Supabase CLI, inspect the resulting schema, add/execute tenant-isolation tests, and only then mark P1-06 complete. Keep authentication implementation in P1-07.
+The hosted Supabase project is configured, the initial tenant-foundation migration is applied, and the initial RLS checks passed 8/8 using two disposable authenticated users. The disposable test organizations and Auth users have been removed. Next: implement the application sign-in/session flow, server-side membership and role checks, and organization context; add broader authorization tests as those paths are implemented. Do not treat the initial RLS test as proof that every future table, role or API path is secure.

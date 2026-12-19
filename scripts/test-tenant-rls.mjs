@@ -93,23 +93,53 @@ async function main() {
     signIn(process.env.TEST_USER_B_EMAIL, process.env.TEST_USER_B_PASSWORD, "User B"),
   ]);
 
+  const claimsA = JSON.parse(
+    Buffer.from(userA.token.split(".")[1], "base64url").toString("utf8"),
+  );
+  console.log("\n--- AUTH DIAGNOSTICS ---");
+  console.log("User A ID:", userA.userId);
+  console.log("JWT subject:", claimsA.sub);
+  console.log("JWT role:", claimsA.role);
+  console.log("JWT audience:", claimsA.aud);
+  const authCheckA = await request("/auth/v1/user", { token: userA.token });
+  console.log("Authenticated user endpoint:", authCheckA.status);
+  console.log("Authenticated user ID:", authCheckA.data?.id);
+
   const suffix = new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14);
   const orgAName = `RLS TEST A ${suffix}`;
   const orgBName = `RLS TEST B ${suffix}`;
 
   async function createOrganization(user, name) {
-    const result = await request("/rest/v1/organizations", {
+    const organizationId = crypto.randomUUID();
+    const insertResult = await request("/rest/v1/organizations", {
       token: user.token,
       method: "POST",
-      prefer: "return=representation",
-      body: { name, created_by: user.userId },
+      prefer: "return=minimal",
+      body: { id: organizationId, name, created_by: user.userId },
     });
-    if (!result.ok || !Array.isArray(result.data) || !result.data[0]?.id) {
+
+    if (!insertResult.ok) {
       throw new Error(
-        `${user.label} organization creation failed (HTTP ${result.status}): ${JSON.stringify(result.data)}`,
+        `${user.label} organization INSERT failed (HTTP ${insertResult.status}): ${JSON.stringify(insertResult.data)}`,
       );
     }
-    return result.data[0];
+
+    const verification = await request(
+      `/rest/v1/organizations?id=eq.${organizationId}&select=id,name`,
+      { token: user.token },
+    );
+
+    if (
+      !verification.ok ||
+      !Array.isArray(verification.data) ||
+      verification.data.length !== 1
+    ) {
+      throw new Error(
+        `${user.label} organization INSERT succeeded, but SELECT verification failed (HTTP ${verification.status}): ${JSON.stringify(verification.data)}`,
+      );
+    }
+
+    return verification.data[0];
   }
 
   console.log("Creating isolated test organizations...");

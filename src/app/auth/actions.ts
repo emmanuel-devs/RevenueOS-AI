@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -36,16 +37,16 @@ export async function createWorkspace(formData: FormData) {
   let organizationId = existingMemberships?.[0]?.organization_id;
 
   if (!organizationId) {
-    const { data: organization, error: organizationError } = await supabase
+    // Use a known UUID and a minimal insert response. The database trigger creates
+    // the owner membership; a follow-up SELECT is intentionally not coupled to INSERT.
+    organizationId = randomUUID();
+    const { error: organizationError } = await supabase
       .from("organizations")
-      .insert({ name: organizationName, created_by: userId })
-      .select("id")
-      .single();
+      .insert({ id: organizationId, name: organizationName, created_by: userId });
 
-    if (organizationError || !organization) {
+    if (organizationError) {
       redirect("/onboarding?error=We%20could%20not%20create%20your%20workspace.%20Please%20try%20again.");
     }
-    organizationId = organization.id;
   }
 
   const { error: profileError } = await supabase

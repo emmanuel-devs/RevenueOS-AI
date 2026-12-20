@@ -77,3 +77,8 @@ The editor and local test webhooks are reachable on this computer at `http://loc
 ## Upgrades and backups
 
 The n8n image is pinned using `N8N_VERSION` in `.env`. Before upgrading, back up the database volume and encryption key. Change the image version deliberately and verify workflows after startup. Never rotate the encryption key as part of a routine upgrade.
+
+
+## Secure event receiver workflow
+
+Import `workflows/revenueos-secure-event-receiver.json` for the local application-to-n8n transport bridge. See `n8n/README.md`'s [local receiver instructions](README.md) and the workflow export's accompanying setup guidance in `docs/EVENT-INGRESS-SERVICE.md`. The Next.js receipt endpoint remains the authoritative HMAC verifier; n8n forwards the raw binary body and signature headers unchanged. Keep the workflow inactive until the local integration test is ready.

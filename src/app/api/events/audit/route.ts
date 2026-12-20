@@ -7,6 +7,7 @@ const ALLOWED_ACTIONS = new Set([
   "retry_scheduled",
   "delivered",
   "dead_lettered",
+  "replay_requested",
 ]);
 const DEFAULT_LIMIT = 25;
 const MAX_LIMIT = 50;

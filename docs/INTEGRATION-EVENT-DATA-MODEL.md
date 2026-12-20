@@ -1,6 +1,6 @@
 # Integration event foundation — database schema
 
-**Migrations:** `20261220020000_integration_event_foundation.sql`, `20261220032000_fix_event_type_validation.sql`
+**Migrations:** `20261220020000_integration_event_foundation.sql`, `20261220032000_fix_event_type_validation.sql`, `20261220050000_fenced_outbox_delivery.sql`
 **Status:** Complete — both migrations are applied and synchronized with hosted Supabase. SQL validation, outbox, deduplication and idempotency checks passed. Runtime authenticated tenant-isolation tests passed 20/20 checks across all five tables using two temporary owner accounts. Each account could read its own organization's records and received zero rows for the other organization's records. Temporary test organizations and Auth users were deleted.
 
 ## Tables
@@ -34,6 +34,13 @@ Event types use lowercase dotted names such as `sales.order.created`. The follow
 - Functional duplicate tests confirmed that repeated `(organization_id, source_system, source_dedupe_key)` and `(organization_id, idempotency_key)` values are rejected. The test event was removed and cleanup verified zero remaining test events.
 - Inbox receipts are unique by `(organization_id, consumer_name, event_id)` and `(organization_id, consumer_name, idempotency_key)`.
 - n8n execution IDs are unique when supplied.
+
+
+## Outbox lease lifecycle
+
+The fenced delivery migration adds `lock_token` and service-role-only functions for atomic batch claiming, completion and failure settlement. Claims use `FOR UPDATE SKIP LOCKED`, reclaim expired leases, clamp batch/lease bounds, and increment attempts. Completion/failure require the exact lease token, preventing an expired worker from settling a newer worker's claim. Failures use bounded exponential backoff with jitter and move exhausted rows to `dead_letter` after five attempts. These database functions have not yet been applied/verified in the hosted project; run the migration and concurrency/failure SQL checks before relying on them.
+
+The application dispatcher signs exact webhook bodies with HMAC-SHA256 and uses a separate server-only n8n secret. The n8n-side verifier and worker scheduler are not implemented; a successful HTTP 2xx means accepted by the receiver only, not completed by the workflow.
 
 ## Important implementation limits
 

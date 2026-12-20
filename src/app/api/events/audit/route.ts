@@ -71,7 +71,7 @@ export async function GET(request: Request) {
 
   let query = supabase
     .from("event_delivery_audit")
-    .select("id, event_id, outbox_id, action, outbox_status, attempt_count, error_code, occurred_at")
+    .select("id, event_id, outbox_id, action, outbox_status, attempt_count, error_code, replay_count, actor_user_id, occurred_at")
     .eq("organization_id", membership.organization_id);
 
   if (action) query = query.eq("action", action);

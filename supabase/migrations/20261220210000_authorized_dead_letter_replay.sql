@@ -96,7 +96,19 @@ begin
       using errcode = '22023';
   end if;
 
-  -- The API has already authenticated the actor and checked owner/admin role.
+  -- Defense in depth: verify the supplied actor is actually an owner/admin
+  -- of this organization even though this RPC is service_role-only.
+  if not exists (
+    select 1
+    from public.memberships as membership
+    where membership.organization_id = p_organization_id
+      and membership.user_id = p_actor_user_id
+      and membership.role in ('owner', 'admin')
+  ) then
+    raise exception 'actor is not authorized to replay events'
+      using errcode = '42501';
+  end if;
+
   -- This transaction-local value lets the immutable audit trigger attribute replay.
   perform set_config('app.event_replay_actor_id', p_actor_user_id::text, true);
 

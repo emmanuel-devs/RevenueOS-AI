@@ -46,6 +46,12 @@ The endpoint and its authorization/failure paths have automated tests. Its local
 
 Copy the optional dispatcher variables from `.env.example` into the ignored local `.env.local` only when configuring the local receiver. Do not paste secrets into chat or commit them. Restart the Next.js process after environment changes. The local n8n editor is reachable only while the laptop and Docker Desktop are running and is not externally accessible by default.
 
+## WhatsApp Cloud API webhook adapter
+
+`src/app/api/webhooks/whatsapp/route.ts` implements the Meta WhatsApp Cloud API webhook boundary. `GET` handles the `hub.mode=subscribe` verification handshake using the separate `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. `POST` verifies `X-Hub-Signature-256` as HMAC-SHA256 over the exact raw request bytes using `META_APP_SECRET`, enforces a 3 MiB body limit, validates the WhatsApp Business Account payload shape, and normalizes inbound messages and outbound message statuses. The phone number ID from webhook metadata is used only as a lookup key; `acceptProviderEvent` derives the organization from the trusted connected integration record. Message IDs and status tuples form stable deduplication/idempotency keys. Persistence failures return 503 so Meta can retry; duplicates are acknowledged as safe no-ops. Unsupported subscription fields are ignored rather than treated as business events.
+
+Required local server environment variables are listed in `.env.example`: `META_APP_SECRET` and `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. Keep both server-side and separate from the n8n dispatcher secrets. The route is implemented but not yet configured with a real Meta app, phone-number integration record, public HTTPS callback or verified provider test. Automated route tests cover handshake success/failure, invalid signature, message/status normalization, duplicate handling, malformed payloads, persistence failure and unsupported fields.
+
 ## Remaining work before production
 
 - Hosted outbox migration, permissions, RLS, lease constraint, 7 transactional lifecycle assertions and simultaneous two-worker claim test are verified.

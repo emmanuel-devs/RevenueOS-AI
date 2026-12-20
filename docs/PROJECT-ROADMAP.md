@@ -1,7 +1,7 @@
 # RevenueOS AI — Project Roadmap
 
 **Project status:** Phase 1 — Platform foundation
-**Tracker updated:** 2026-12-19
+**Tracker updated:** 2026-12-20
 **Rule:** A task is complete only when its deliverable exists and its acceptance checks have passed.
 
 ## Product goal
@@ -28,12 +28,12 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 | P1-03 | Define staged roadmap | This roadmap with task IDs, acceptance criteria and honest statuses | Complete |
 | P1-04 | Choose app scaffold conventions | Next.js 15.5.31, React 19.1.1, TypeScript 5.9.3, Tailwind CSS 3.4.17; npm scripts and dependency policy recorded | Complete |
 | P1-05 | Scaffold Next.js application | App scaffold, responsive dashboard, local start smoke test and production build verified | Complete — dashboard opened locally; production build passed |
-| P1-06 | Define Supabase environments and schema | Hosted Supabase project configured; versioned migration applied; organizations, memberships, business profiles, roles and initial RLS policies created; setup documented; core cross-tenant isolation checks pass | Complete — hosted migration applied and remote history synchronized; disposable two-user RLS test passed 8/8 checks (owner membership trigger, own-profile creation, cross-tenant organization/profile reads blocked, cross-tenant organization update blocked, direct client membership writes blocked). Test data and disposable Auth users deleted. Scope: initial tables and tested operations only; expand tests as schema and roles grow |
-| P1-07 | Implement authentication and tenant authorization | Sign-in flow, server-side membership checks and RLS tests prove cross-tenant isolation | Not started |
+| P1-06 | Define Supabase environments and schema | Hosted Supabase project configured; versioned migration applied; organizations, memberships, business profiles, roles and initial RLS policies created; setup documented; core cross-tenant isolation checks pass | Complete — hosted migration applied and remote history synchronized; disposable two-user RLS test passed 8/8 checks. Test data and disposable Auth users deleted. Scope: initial tables and tested operations only; expand tests as schema and roles grow |
+| P1-07 | Implement authentication and tenant authorization | Sign-in flow, server-side membership checks and RLS tests prove cross-tenant isolation | Complete — signup/email confirmation/sign-in, workspace onboarding, session persistence, server-side workspace membership lookup and role display verified locally. Initial two-user RLS suite passed 8/8. Broader role and future-table coverage remains required as the product expands |
 | P1-08 | Establish n8n development environment | Reproducible local setup, persistent state, documented webhook access and credential handling | Not started |
-| P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Not started |
-| P1-10 | Build initial dashboard shell | Responsive dashboard shell, navigation and honest empty states | Complete — UI scaffold committed; auth/organization context will be added in P1-07 |
-| P1-11 | Phase 1 verification | Setup instructions followed locally; lint, typecheck, build, dependency audit and dev-server smoke test pass | Complete — local install, dashboard smoke test, lint, typecheck and production build passed; npm audit reports 0 vulnerabilities |
+| P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Complete — browser/server clients use the publishable key; authenticated server actions and workspace lookup use the user session; no service-role key is used by the app |
+| P1-10 | Build initial dashboard shell | Responsive dashboard shell, navigation and honest empty states | Complete — authenticated workspace context, visible owner role and Nigeria-local dynamic date verified |
+| P1-11 | Phase 1 verification | Setup instructions followed locally; lint, typecheck, build, dependency audit and dev-server smoke test pass | Complete — live signup/login/onboarding/session smoke test passed; production build passed including lint and type validation; earlier npm audit reported 0 vulnerabilities |
 
 ## Working agreement
 
@@ -48,6 +48,6 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 
 ## Current next task
 
-**P1-07 — Implement authentication and tenant authorization.**
+**P1-08 — Establish the n8n development environment.**
 
-The hosted Supabase project is configured, the initial tenant-foundation migration is applied, and the initial RLS checks passed 8/8 using two disposable authenticated users. The disposable test organizations and Auth users have been removed. Next: implement the application sign-in/session flow, server-side membership and role checks, and organization context; add broader authorization tests as those paths are implemented. Do not treat the initial RLS test as proof that every future table, role or API path is secure.
+The initial application foundation, hosted Supabase tenant schema, core RLS checks, authentication flow, workspace onboarding and authenticated dashboard have been implemented and locally verified. Next, establish a reproducible n8n development environment with persistent state, documented webhook access and safe credential handling. Keep local automation explicitly separate from production deployment; local workflows are unavailable when the host machine is off.

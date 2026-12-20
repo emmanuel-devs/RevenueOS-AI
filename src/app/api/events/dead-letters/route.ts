@@ -39,7 +39,7 @@ async function getAuthorizedWorkspace() {
 }
 
 /** Lists safe dead-letter metadata for the caller's own workspace only. */
-export async function GET() {
+export async function GET(): Promise<NextResponse> {
   const access = await getAuthorizedWorkspace();
   if ("error" in access) return access.error;
 
@@ -80,7 +80,7 @@ export async function GET() {
 }
 
 /** Requeues one dead-letter event through a service-role-only atomic RPC. */
-export async function POST(request: Request) {
+export async function POST(request: Request): Promise<NextResponse> {
   const access = await getAuthorizedWorkspace();
   if ("error" in access) return access.error;
 
@@ -102,7 +102,17 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
-  const { data, error } = await admin.rpc("replay_dead_letter_event", {
+  // The generated Supabase client schema does not yet include this migration RPC.
+  // Keep the narrow signature local rather than weakening the client globally.
+  const replayRpc = admin.rpc as unknown as (
+    functionName: "replay_dead_letter_event",
+    args: {
+      p_organization_id: string;
+      p_outbox_id: string;
+      p_actor_user_id: string;
+    },
+  ) => Promise<{ data: boolean | null; error: unknown | null }>;
+  const { data, error } = await replayRpc("replay_dead_letter_event", {
     p_organization_id: access.organizationId,
     p_outbox_id: body.outboxId,
     p_actor_user_id: access.userId,

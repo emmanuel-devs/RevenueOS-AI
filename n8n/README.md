@@ -38,12 +38,12 @@ Both commands must work. If Docker cannot connect to its engine, open Docker Des
 From the repository root:
 
 ```powershell
-docker compose --env-file n8n/.env -f n8n/docker-compose.yml config
+docker compose --env-file n8n/.env -f n8n/docker-compose.yml config --quiet
 docker compose --env-file n8n/.env -f n8n/docker-compose.yml up -d
 docker compose --env-file n8n/.env -f n8n/docker-compose.yml ps
 ```
 
-PostgreSQL must become healthy and n8n should show as running. Open [http://localhost:5678](http://localhost:5678) and create the n8n owner account with a unique password.
+PostgreSQL must become healthy and n8n should show as running. Open [http://localhost:5678](http://localhost:5678) and create the n8n owner account with a unique password. The local stack has been verified with a Manual Trigger → Edit Fields test workflow and a container stop/start persistence check. The owner account and test workflow remained available after restarting without deleting volumes.
 
 ## Useful commands
 

@@ -64,8 +64,11 @@ function setup(options?: {
   inboxError?: boolean;
   insertError?: boolean;
 }) {
-  const inboxUpsert = vi.fn(async () => ({
-    error: options?.insertError ? { message: "write failed" } : null,
+  const inboxUpsert = vi.fn(() => ({
+    select: vi.fn(async () => ({
+      data: options?.insertError ? null : options?.existingInbox ? [] : [{ id: "inbox-new" }],
+      error: options?.insertError ? { message: "write failed" } : null,
+    })),
   }));
 
   const eventQuery = {

@@ -1,7 +1,7 @@
 # Integration event foundation — database schema
 
-**Migration:** `20261220020000_integration_event_foundation.sql`
-**Status:** Migration authored and committed; hosted application and RLS verification pending.
+**Migrations:** `20261220020000_integration_event_foundation.sql`, `20261220032000_fix_event_type_validation.sql`
+**Status:** Both migrations applied to hosted Supabase; RLS/grant inspection passed. Functional event insertion, outbox and idempotency tests remain pending.
 
 ## Tables
 
@@ -21,6 +21,10 @@
 - Trusted server-side service operations use the Supabase service role only inside protected server environments. It must never be exposed to a browser or placed in n8n workflow payloads.
 - Composite foreign keys prevent an event, connection, inbox receipt, outbox row or automation run from associating records across organizations.
 - The outbox trigger atomically inserts a pending outbox record when an event is inserted.
+
+## Event type validation
+
+Event types use lowercase dotted names such as `sales.order.created`. The follow-up migration corrects the PostgreSQL regular expression so the separator dot is matched literally.
 
 ## Idempotency constraints
 

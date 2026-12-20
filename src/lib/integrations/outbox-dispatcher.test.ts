@@ -129,7 +129,7 @@ describe("dispatchOutboxBatch", () => {
   });
 
   it("does not mark an event delivered when the lease has been lost", async () => {
-    const { rpc } = setupClient({ completeResult: false });
+    setupClient({ completeResult: false });
     vi.mocked(fetch).mockResolvedValue(new Response("accepted", { status: 202 }));
 
     const result = await dispatchOutboxBatch();

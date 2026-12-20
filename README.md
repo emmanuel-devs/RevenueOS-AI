@@ -16,17 +16,78 @@ The initial pilot will focus on a fashion/e-commerce business using:
 
 The underlying platform is intended to support multiple businesses through tenant-isolated data and integrations.
 
-## Planned technology
+## Technology
 
-- **Web application:** Next.js and Tailwind CSS
-- **Database and authentication:** Supabase / PostgreSQL
-- **Workflow orchestration:** n8n
-- **AI services:** OpenAI API, behind provider-independent application interfaces where practical
-- **Advertising and messaging:** Meta Marketing API, Meta Graph API, and WhatsApp Cloud API
+- **Web application:** Next.js 15, React 19, TypeScript
+- **UI:** Tailwind CSS 3
+- **Database and authentication:** Supabase / PostgreSQL (tenant-foundation migration applied; application authentication is next)
+- **Workflow orchestration:** n8n (next implementation stage)
+- **AI services:** OpenAI API, behind server-side application interfaces
+- **Advertising and messaging:** Meta Marketing API and WhatsApp Cloud API
 - **Payments:** Paystack and/or Flutterwave, with server-side verification
-- **Version control:** GitHub
 
-Provider access, permissions, costs, and platform policies will be validated before each integration is treated as production-ready.
+## Getting started
+
+### Requirements
+
+- Node.js 22 LTS
+- npm 10 or later
+- Git
+
+### Install
+
+```bash
+git clone https://github.com/emmanuel-devs/RevenueOS-AI.git
+cd RevenueOS-AI
+npm install
+```
+
+### Configure environment
+
+Copy the example environment file:
+
+**Windows PowerShell**
+```powershell
+Copy-Item .env.example .env.local
+```
+
+**macOS / Linux**
+```bash
+cp .env.example .env.local
+```
+
+The current dashboard uses demo/empty states and does not require provider credentials yet. Do not add real credentials until the relevant server-side integration is implemented. Never commit `.env.local`.
+
+### Run locally
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Quality checks
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Repository structure
+
+```text
+src/
+  app/
+    globals.css
+    layout.tsx
+    page.tsx
+  components/
+    dashboard-shell.tsx
+docs/
+  ARCHITECTURE.md
+  PROJECT-ROADMAP.md
+```
 
 ## Core principles
 
@@ -41,11 +102,6 @@ Provider access, permissions, costs, and platform policies will be validated bef
 ## Development status
 
 **Current stage:** Phase 1 — Platform foundation  
-**Implementation status:** Planning and repository initialization  
-**Completed implementation tasks:** None yet
+**Implementation status:** Initial application scaffold verified locally; hosted Supabase tenant foundation applied and initial RLS checks passed (8/8). Application authentication and broader authorization coverage remain in progress.
 
-See [the project roadmap](docs/PROJECT-ROADMAP.md) and [the architecture overview](docs/ARCHITECTURE.md) for the staged plan and system boundaries.
-
-## Local development
-
-The application setup instructions will be added after the initial framework and environment configuration are established. Never commit API keys, access tokens, service-role keys, database passwords, or environment files.
+See [the project roadmap](docs/PROJECT-ROADMAP.md) and [the architecture overview](docs/ARCHITECTURE.md).

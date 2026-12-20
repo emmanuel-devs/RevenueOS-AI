@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SignOutButton } from "@/components/sign-out-button";
+import { EventAuditLog } from "@/components/event-audit-log";
 
 const navigation = [
   { label: "Overview", icon: "◫" },
@@ -10,6 +11,7 @@ const navigation = [
   { label: "Customers", icon: "◎" },
   { label: "Orders", icon: "▣" },
   { label: "Automations", icon: "⌘" },
+  { label: "Event audit", icon: "◷" },
 ];
 
 const secondaryNavigation = [
@@ -132,7 +134,7 @@ export function DashboardShell({
             </div>
           </header>
           <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-10">
-            {active === "Overview" ? <Overview todayLabel={todayLabel} /> : <SectionPlaceholder section={active} />}
+            {active === "Overview" ? <Overview todayLabel={todayLabel} /> : active === "Event audit" ? <EventAuditLog /> : <SectionPlaceholder section={active} />}
           </div>
         </main>
       </div>

@@ -63,3 +63,10 @@ Required local server environment variables are listed in `.env.example`: `META_
 - Add automated tests for provider signatures, tenant authorization, retry races, workflow completion callbacks and production-like n8n acceptance.
 
 Do not send real provider webhooks or production events to this incomplete path.
+
+
+## Immutable outbox delivery audit
+
+Migration `20261220140000_event_delivery_audit.sql` adds tenant-scoped `event_delivery_audit` records. A database trigger writes an audit row in the same transaction whenever an outbox row is queued, claimed (including expired-lease reclaim), scheduled for retry, delivered or moved to dead-letter. Each record captures the organization, event/outbox IDs, resulting status, attempt count, safe error code and timestamp; it deliberately excludes raw payloads, provider responses and secrets.
+
+Authenticated workspace owners/admins have read-only access subject to organization RLS. Writes are performed by the database trigger under its constrained SECURITY DEFINER function; the trigger function is not executable by client roles. Applying the migration to hosted Supabase and verifying each transition, RLS isolation and cleanup are still required. Authorized dead-letter inspection and replay are separate follow-up work; do not manually reset outbox rows or bypass fenced lease functions.

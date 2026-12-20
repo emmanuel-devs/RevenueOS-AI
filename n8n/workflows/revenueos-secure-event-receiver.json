@@ -1,0 +1,130 @@
+{
+  "name": "RevenueOS - Secure Event Receiver",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revenueos-events-receive",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true,
+          "binaryPropertyName": "data"
+        }
+      },
+      "id": "2c3f2e91-4d47-4c6a-92d7-2c7d5c2a1001",
+      "name": "Receive Signed Event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "revenueos-events-receive"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/internal/events/receive",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-revenueos-timestamp",
+              "value": "={{ $json.headers['x-revenueos-timestamp'] }}"
+            },
+            {
+              "name": "x-revenueos-signature",
+              "value": "={{ $json.headers['x-revenueos-signature'] }}"
+            },
+            {
+              "name": "x-revenueos-event-id",
+              "value": "={{ $json.headers['x-revenueos-event-id'] }}"
+            },
+            {
+              "name": "idempotency-key",
+              "value": "={{ $json.headers['idempotency-key'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "2c3f2e91-4d47-4c6a-92d7-2c7d5c2a1002",
+      "name": "Forward Unchanged Signed Body",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        540,
+        300
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      },
+      "id": "2c3f2e91-4d47-4c6a-92d7-2c7d5c2a1003",
+      "name": "Return Application Acknowledgement",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        820,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Receive Signed Event": {
+      "main": [
+        [
+          {
+            "node": "Forward Unchanged Signed Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forward Unchanged Signed Body": {
+      "main": [
+        [
+          {
+            "node": "Return Application Acknowledgement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "active": false,
+  "versionId": "a41b8c90-1e2d-4b19-9c3e-3a4d1c2f1001",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

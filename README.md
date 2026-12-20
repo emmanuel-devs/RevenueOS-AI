@@ -20,8 +20,8 @@ The underlying platform is intended to support multiple businesses through tenan
 
 - **Web application:** Next.js 15, React 19, TypeScript
 - **UI:** Tailwind CSS 3
-- **Database and authentication:** Supabase / PostgreSQL (tenant-foundation migration applied; application authentication is next)
-- **Workflow orchestration:** n8n (next implementation stage)
+- **Database and authentication:** Supabase / PostgreSQL
+- **Workflow orchestration:** n8n (development environment is the next foundation task)
 - **AI services:** OpenAI API, behind server-side application interfaces
 - **Advertising and messaging:** Meta Marketing API and WhatsApp Cloud API
 - **Payments:** Paystack and/or Flutterwave, with server-side verification
@@ -56,7 +56,15 @@ Copy-Item .env.example .env.local
 cp .env.example .env.local
 ```
 
-The current dashboard uses demo/empty states and does not require provider credentials yet. Do not add real credentials until the relevant server-side integration is implemented. Never commit `.env.local`.
+Set the Supabase project URL and publishable key in `.env.local`:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+OPENAI_API_KEY=
+```
+
+The OpenAI key is optional until the relevant server-side AI feature is implemented. Never add secret/service-role keys to browser-exposed variables, and never commit `.env.local`.
 
 ### Run locally
 
@@ -79,14 +87,22 @@ npm run build
 ```text
 src/
   app/
-    globals.css
-    layout.tsx
-    page.tsx
+    auth/
+    login/
+    onboarding/
   components/
+    auth-form.tsx
     dashboard-shell.tsx
+  lib/
+    auth/
+    supabase/
+supabase/
+  migrations/
 docs/
   ARCHITECTURE.md
   PROJECT-ROADMAP.md
+scripts/
+  test-tenant-rls.mjs
 ```
 
 ## Core principles
@@ -102,6 +118,8 @@ docs/
 ## Development status
 
 **Current stage:** Phase 1 — Platform foundation  
-**Implementation status:** Initial application scaffold verified locally; hosted Supabase tenant foundation applied and initial RLS checks passed (8/8). Application authentication and broader authorization coverage remain in progress.
+**Completed foundation:** Next.js dashboard scaffold, hosted Supabase tenant schema and initial RLS policies, authentication, workspace onboarding, server-side workspace authorization, and authenticated dashboard shell.
+
+**Verification:** Initial two-user RLS test suite passed 8/8 checks. Local signup, email confirmation, sign-in, workspace creation, session persistence and dashboard smoke tests passed. The latest production build passed, including lint and TypeScript validation. These checks cover the current foundation only; they do not certify future tables, integrations or production deployment.
 
 See [the project roadmap](docs/PROJECT-ROADMAP.md) and [the architecture overview](docs/ARCHITECTURE.md).

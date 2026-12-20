@@ -1,0 +1,37 @@
+# Integration event foundation — database schema
+
+**Migration:** `20261220020000_integration_event_foundation.sql`
+**Status:** Migration authored and committed; hosted application and RLS verification pending.
+
+## Tables
+
+| Table | Purpose |
+|---|---|
+| `integration_connections` | Tenant-owned provider account mapping and non-secret connection metadata |
+| `integration_events` | Normalized, versioned event envelope, source deduplication key and correlation ID |
+| `event_outbox` | Durable dispatch queue; an AFTER INSERT trigger creates its row in the same transaction as the event |
+| `event_inbox` | Per-consumer receipt and idempotency ledger |
+| `automation_runs` | n8n execution reference and safe operational status |
+
+## Security model
+
+- Every table has `organization_id` and RLS enabled.
+- Authenticated owner/admin roles can read operational metadata for their own organization only.
+- Authenticated browser roles have no insert, update or delete grants on these tables.
+- Trusted server-side service operations use the Supabase service role only inside protected server environments. It must never be exposed to a browser or placed in n8n workflow payloads.
+- Composite foreign keys prevent an event, connection, inbox receipt, outbox row or automation run from associating records across organizations.
+- The outbox trigger atomically inserts a pending outbox record when an event is inserted.
+
+## Idempotency constraints
+
+- Provider/source deduplication: unique `(source_system, source_dedupe_key)`. The source key must be namespaced with the provider account identifier when the provider's event IDs are only account-unique.
+- Tenant event idempotency: unique `(organization_id, idempotency_key)`.
+- One outbox row per event.
+- One inbox receipt per consumer/event and per consumer/idempotency key.
+- n8n execution IDs are unique when supplied.
+
+## Important implementation limits
+
+This migration is a storage foundation, not a working event dispatcher. It does not yet implement provider signature verification, webhook routes, tenant resolution from provider account IDs, a polling/claim worker, bounded retry scheduling, dead-letter alerting, replay authorization, or narrow application callback endpoints. Do not send real provider webhooks to it yet.
+
+Before production, add a least-privilege server-side event service (or narrowly scoped database functions), transactional state-change + outbox emission, safe outbox claiming/locking, bounded retry/backoff, stale-lock recovery, replay controls and automated tests. Never hand n8n a Supabase service-role key.

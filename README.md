@@ -105,6 +105,10 @@ scripts/
   test-tenant-rls.mjs
 ```
 
+## Local n8n development
+
+The local n8n + PostgreSQL stack is documented in [n8n/README.md](n8n/README.md). It uses Docker Compose, persistent named volumes, a dedicated database, and localhost-only editor access. Create `n8n/.env` from `n8n/.env.example` before starting it. Never commit the generated secrets file.
+
 ## Core principles
 
 1. Multi-tenant isolation: every business's data must be protected from other businesses.

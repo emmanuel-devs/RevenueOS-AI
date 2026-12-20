@@ -176,7 +176,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const { error: insertError } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("event_inbox")
     .upsert(
       {
@@ -190,9 +190,21 @@ export async function POST(request: Request) {
         onConflict: "organization_id,consumer_name,event_id",
         ignoreDuplicates: true,
       },
-    );
+    )
+    .select("id");
 
   if (insertError) return jsonError(503, "inbox_persistence_failed");
+
+  // A concurrent delivery may win the unique insert after the lookup above.
+  // An empty representation means the conflict was safely ignored.
+  if (!inserted?.length) {
+    return NextResponse.json({
+      accepted: true,
+      duplicate: true,
+      event_id: storedEvent.id,
+      status: "already_received",
+    });
+  }
 
   return NextResponse.json(
     {

@@ -1,15 +1,18 @@
 "use client";
 
+import { DeadLetterQueue } from "@/components/dead-letter-queue";
 import { useCallback, useEffect, useState } from "react";
 
 type AuditRecord = {
   id: string;
   event_id: string;
   outbox_id: string;
-  action: "queued" | "claimed" | "retry_scheduled" | "delivered" | "dead_lettered";
+  action: "queued" | "claimed" | "retry_scheduled" | "delivered" | "dead_lettered" | "replay_requested";
   outbox_status: "pending" | "processing" | "delivered" | "dead_letter";
   attempt_count: number;
   error_code: string | null;
+  replay_count: number;
+  actor_user_id: string | null;
   occurred_at: string;
 };
 
@@ -30,6 +33,7 @@ const filters = [
   { label: "Retry scheduled", value: "retry_scheduled" },
   { label: "Delivered", value: "delivered" },
   { label: "Dead-lettered", value: "dead_lettered" },
+  { label: "Replay requested", value: "replay_requested" },
 ];
 
 function formatAction(action: AuditRecord["action"]) {
@@ -178,6 +182,7 @@ export function EventAuditLog() {
         )}
       </div>
       <p className="text-[11px] leading-5 text-slate-400">This log is read-only. Event payloads, customer message contents and provider credentials are intentionally excluded.</p>
+      <DeadLetterQueue onReplayed={() => void load(0, false)} />
     </section>
   );
 }

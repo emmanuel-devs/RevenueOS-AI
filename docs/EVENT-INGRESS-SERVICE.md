@@ -40,7 +40,7 @@ A 2xx response means only that n8n accepted the webhook. It does not mean the wo
 
 `POST /api/internal/events/dispatch` is a server-to-server trigger for one bounded batch of up to 20 events. It requires an `Authorization: Bearer <secret>` header, compares the supplied token in constant time, and fails closed when `OUTBOX_DISPATCH_SECRET` is missing or shorter than 32 characters. It returns only a safe batch summary and does not expose database or provider error details. The route is not intended for browsers or direct public use; invoke it only from a trusted scheduler or worker over HTTPS in deployed environments. The dispatch secret is separate from `N8N_EVENT_WEBHOOK_SECRET` and must never be placed in n8n workflow data or client-side code.
 
-The endpoint and its authorization/failure paths have automated tests. Its local authenticated invocation was verified: an initial request with no active n8n test listener produced a retryable failure; after activating the listener, the next invocation delivered the event and the receiver persisted it. A scheduler is not configured yet; do not treat this endpoint as a recurring worker until a trusted scheduler is selected and its authentication, cadence, timeout and overlap behavior are verified.
+The endpoint and its authorization/failure paths have automated tests. Its local authenticated invocation was verified: an initial request with no active n8n test listener produced a retryable failure; after activating the listener, the next invocation delivered the event and the receiver persisted it. A scheduler is not configured yet. The current proposed option is Supabase Cron (`pg_cron`) plus `pg_net`, invoking this HTTPS endpoint with a bearer secret stored in Supabase Vault. This remains a proposal until the Next.js production URL is available, the required Supabase extensions/Vault entries are configured, and a live scheduled invocation is verified. Start with a one-minute cadence; the outbox's `SKIP LOCKED` claims and fenced lease tokens protect concurrent claims, but monitor both Cron run history and pg_net HTTP responses. Never point the scheduler at localhost or the temporary n8n `/webhook-test/` URL. Local development continues to use manual authenticated invocation.
 
 ## Local configuration
 
@@ -49,7 +49,7 @@ Copy the optional dispatcher variables from `.env.example` into the ignored loca
 ## Remaining work before production
 
 - Hosted outbox migration, permissions, RLS, lease constraint, 7 transactional lifecycle assertions and simultaneous two-worker claim test are verified.
-- Configure and verify a trusted scheduler/worker invocation for the authenticated bounded dispatch endpoint; scheduler cadence, timeout, overlap behavior and operational monitoring remain outstanding.
+- Configure and verify the proposed Supabase Cron + pg_net invocation after the Next.js app has a stable HTTPS production URL. Store URL and dispatch bearer secret in Supabase Vault; verify cadence, timeout, overlap behavior, Cron run history and pg_net HTTP response monitoring.
 - Select and configure a trusted recurring scheduler for the authenticated dispatch endpoint, then verify cadence, timeout, overlap behavior and failure monitoring. The local n8n test webhook is only a temporary listener; use an always-on active webhook in deployed environments.
 - Implement provider-specific webhook routes, raw-body signature verification, handshakes and integration-account lifecycle.
 - Add durable dispatch audit/alerts, dead-letter inspection and authorized replay.

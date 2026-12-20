@@ -24,10 +24,10 @@
 
 ## Idempotency constraints
 
-- Provider/source deduplication: unique `(source_system, source_dedupe_key)`. The source key must be namespaced with the provider account identifier when the provider's event IDs are only account-unique.
+- Provider/source deduplication: unique `(organization_id, source_system, source_dedupe_key)`, so provider event identifiers may safely repeat across tenants.
 - Tenant event idempotency: unique `(organization_id, idempotency_key)`.
 - One outbox row per event.
-- One inbox receipt per consumer/event and per consumer/idempotency key.
+- Inbox receipts are unique by `(organization_id, consumer_name, event_id)` and `(organization_id, consumer_name, idempotency_key)`.
 - n8n execution IDs are unique when supplied.
 
 ## Important implementation limits

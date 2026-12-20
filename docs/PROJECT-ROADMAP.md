@@ -1,7 +1,7 @@
 # RevenueOS AI — Project Roadmap
 
 **Project status:** Phase 1 — Platform foundation
-**Tracker updated:** 2026-12-19
+**Tracker updated:** 2026-12-20
 **Rule:** A task is complete only when its deliverable exists and its acceptance checks have passed.
 
 ## Product goal
@@ -28,12 +28,12 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 | P1-03 | Define staged roadmap | This roadmap with task IDs, acceptance criteria and honest statuses | Complete |
 | P1-04 | Choose app scaffold conventions | Next.js 15.5.31, React 19.1.1, TypeScript 5.9.3, Tailwind CSS 3.4.17; npm scripts and dependency policy recorded | Complete |
 | P1-05 | Scaffold Next.js application | App scaffold, responsive dashboard, local start smoke test and production build verified | Complete — dashboard opened locally; production build passed |
-| P1-06 | Define Supabase environments and schema | Hosted Supabase project configured; versioned migration applied; organizations, memberships, business profiles, roles and initial RLS policies created; setup documented; core cross-tenant isolation checks pass | Complete — hosted migration applied and remote history synchronized; disposable two-user RLS test passed 8/8 checks (owner membership trigger, own-profile creation, cross-tenant organization/profile reads blocked, cross-tenant organization update blocked, direct client membership writes blocked). Test data and disposable Auth users deleted. Scope: initial tables and tested operations only; expand tests as schema and roles grow |
-| P1-07 | Implement authentication and tenant authorization | Sign-in flow, server-side membership checks and RLS tests prove cross-tenant isolation | Not started |
-| P1-08 | Establish n8n development environment | Reproducible local setup, persistent state, documented webhook access and credential handling | Not started |
-| P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Not started |
-| P1-10 | Build initial dashboard shell | Responsive dashboard shell, navigation and honest empty states | Complete — UI scaffold committed; auth/organization context will be added in P1-07 |
-| P1-11 | Phase 1 verification | Setup instructions followed locally; lint, typecheck, build, dependency audit and dev-server smoke test pass | Complete — local install, dashboard smoke test, lint, typecheck and production build passed; npm audit reports 0 vulnerabilities |
+| P1-06 | Define Supabase environments and schema | Hosted Supabase project configured; versioned migration applied; organizations, memberships, business profiles, roles and initial RLS policies created; setup documented; core cross-tenant isolation checks pass | Complete — hosted migration applied and remote history synchronized; disposable two-user RLS test passed 8/8 checks. Test data and disposable Auth users deleted. Scope: initial tables and tested operations only; expand tests as schema and roles grow |
+| P1-07 | Implement authentication and tenant authorization | Sign-in flow, server-side membership checks and RLS tests prove cross-tenant isolation | Complete — signup/email confirmation/sign-in, workspace onboarding, session persistence, server-side workspace membership lookup and role display verified locally. Initial two-user RLS suite passed 8/8. Broader role and future-table coverage remains required as the product expands |
+| P1-08 | Establish n8n development environment | Docker Compose stack with pinned n8n image, dedicated PostgreSQL, persistent volumes, localhost-only editor, generated local secrets and setup/runbook; verify workflow execution and persistence across restart | Complete — n8n 3.6.8 and PostgreSQL 16 started locally; PostgreSQL health check passed; owner account created; Manual Trigger → Edit Fields test workflow executed successfully; after `docker compose down` (without `-v`) and restart, both the owner account and test workflow persisted |
+| P1-09 | Connect app to Supabase | Server-side and browser-safe clients configured correctly; health check works without exposing secrets | Complete — browser/server clients use the publishable key; authenticated server actions and workspace lookup use the user session; no service-role key is used by the app |
+| P1-10 | Build initial dashboard shell | Responsive dashboard shell, navigation and honest empty states | Complete — authenticated workspace context, visible owner role and Nigeria-local dynamic date verified |
+| P1-11 | Phase 1 verification | Setup instructions followed locally; lint, typecheck, build, dependency audit and dev-server smoke test pass | Complete — live signup/login/onboarding/session smoke test passed; production build passed including lint and type validation; earlier npm audit reported 0 vulnerabilities |\n| P1-12 | Define n8n integration contract and secure webhook boundary | Document system responsibilities, provider ingress, internal service authentication, tenant resolution, versioned event envelope, idempotency, durable delivery, retries, dead-letter handling, audit and implementation acceptance criteria | Complete — `docs/N8N-INTEGRATION-CONTRACT.md` and ADR-001–006 define the design. |\n| P1-13 | Implement durable integration event database foundation | Tenant-scoped connection, event, outbox, inbox and automation-run tables; atomic outbox trigger; constraints, indexes, RLS and cross-tenant/idempotency tests | In progress — both migrations applied and synchronized; five-table RLS enablement/grant inspection passed; event-type acceptance/rejection, atomic outbox creation, duplicate source-event rejection, duplicate idempotency-key rejection and test-data cleanup all passed in hosted SQL tests. Runtime authenticated cross-tenant policy tests remain outstanding |
 
 ## Working agreement
 
@@ -48,6 +48,6 @@ Build a reusable, multi-business AI growth and revenue operations platform. The 
 
 ## Current next task
 
-**P1-07 — Implement authentication and tenant authorization.**
+**P1-13 — Finish runtime authenticated RLS isolation tests for the integration event tables.**
 
-The hosted Supabase project is configured, the initial tenant-foundation migration is applied, and the initial RLS checks passed 8/8 using two disposable authenticated users. The disposable test organizations and Auth users have been removed. Next: implement the application sign-in/session flow, server-side membership and role checks, and organization context; add broader authorization tests as those paths are implemented. Do not treat the initial RLS test as proof that every future table, role or API path is secure.
+Before implementing business workflows, document how the Next.js application, Supabase and n8n exchange events and data. Define authenticated webhook ingress, request signatures or equivalent service authentication, tenant context validation, event schemas, idempotency keys, retries, error handling and audit logging. Keep authorization and critical business rules in server-side application services and the database, not solely inside n8n. External webhook access and production hosting remain later tasks. The verified local n8n stack is available at `http://localhost:5678` only while Docker Desktop and the host machine are running.

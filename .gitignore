@@ -13,3 +13,7 @@ coverage/
 *.tsbuildinfo
 
 supabase/.temp/
+
+# n8n local secrets; keep the example template tracked
+n8n/.env
+!n8n/.env.example

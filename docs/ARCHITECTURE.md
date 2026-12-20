@@ -1,7 +1,7 @@
 # RevenueOS AI — Architecture Overview
 
 **Status:** Baseline architecture; subject to revision through documented decisions.
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-20
 
 ## 1. Product boundary
 
@@ -119,7 +119,7 @@ Cross-channel identity matching must rely on verified channel identifiers or exp
 
 ## 7. Event and integration conventions
 
-Use versioned, documented event contracts. A representative internal event envelope:
+Use versioned, documented event contracts. The full event envelope, provider ingress rules, service authentication, tenant resolution, outbox/inbox delivery, idempotency, retries, audit and acceptance sequence are specified in [N8N-INTEGRATION-CONTRACT.md](./N8N-INTEGRATION-CONTRACT.md). The initial tenant-scoped connection/event/outbox/inbox/automation-run schema is defined in [INTEGRATION-EVENT-DATA-MODEL.md](./INTEGRATION-EVENT-DATA-MODEL.md); hosted application and acceptance verification remain pending. A representative internal event envelope:
 
 ```json
 {

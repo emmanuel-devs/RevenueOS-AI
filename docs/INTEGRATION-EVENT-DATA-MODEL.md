@@ -1,0 +1,42 @@
+# Integration event foundation — database schema
+
+**Migrations:** `20261220020000_integration_event_foundation.sql`, `20261220032000_fix_event_type_validation.sql`
+**Status:** Both migrations applied and synchronized with hosted Supabase. RLS enablement/grant inspection and functional event, outbox, validation and idempotency checks passed. Runtime authenticated cross-tenant policy tests remain outstanding.
+
+## Tables
+
+| Table | Purpose |
+|---|---|
+| `integration_connections` | Tenant-owned provider account mapping and non-secret connection metadata |
+| `integration_events` | Normalized, versioned event envelope, source deduplication key and correlation ID |
+| `event_outbox` | Durable dispatch queue; an AFTER INSERT trigger creates its row in the same transaction as the event |
+| `event_inbox` | Per-consumer receipt and idempotency ledger |
+| `automation_runs` | n8n execution reference and safe operational status |
+
+## Security model
+
+- Every table has `organization_id` and RLS enabled.
+- Authenticated owner/admin roles can read operational metadata for their own organization only.
+- Authenticated browser roles have no insert, update or delete grants on these tables.
+- Trusted server-side service operations use the Supabase service role only inside protected server environments. It must never be exposed to a browser or placed in n8n workflow payloads.
+- Composite foreign keys prevent an event, connection, inbox receipt, outbox row or automation run from associating records across organizations.
+- The outbox trigger atomically inserts a pending outbox record when an event is inserted.
+
+## Event type validation
+
+Event types use lowercase dotted names such as `sales.order.created`. The follow-up migration corrects the PostgreSQL regular expression so the separator dot is matched literally. Hosted SQL validation confirmed that `sales.order.created` is accepted while `sales..created` and `Sales.order.created` are rejected. A database insert test also confirmed malformed event types are rejected by the constraint.
+
+## Idempotency constraints
+
+- Provider/source deduplication: unique `(organization_id, source_system, source_dedupe_key)`, so provider event identifiers may safely repeat across tenants.
+- Tenant event idempotency: unique `(organization_id, idempotency_key)`.
+- One outbox row per event. A functional database test inserted a valid event and confirmed exactly one pending outbox row was created automatically; deleting the event removed its outbox row through the foreign-key cascade.
+- Functional duplicate tests confirmed that repeated `(organization_id, source_system, source_dedupe_key)` and `(organization_id, idempotency_key)` values are rejected. The test event was removed and cleanup verified zero remaining test events.
+- Inbox receipts are unique by `(organization_id, consumer_name, event_id)` and `(organization_id, consumer_name, idempotency_key)`.
+- n8n execution IDs are unique when supplied.
+
+## Important implementation limits
+
+This migration is a storage foundation, not a working event dispatcher. It does not yet implement provider signature verification, webhook routes, tenant resolution from provider account IDs, a polling/claim worker, bounded retry scheduling, dead-letter alerting, replay authorization, or narrow application callback endpoints. Do not send real provider webhooks to it yet.
+
+Before production, add a least-privilege server-side event service (or narrowly scoped database functions), transactional state-change + outbox emission, safe outbox claiming/locking, bounded retry/backoff, stale-lock recovery, replay controls and automated tests. Runtime authenticated cross-tenant policy tests for these five tables are still required; the completed RLS/grant inspection verified enablement and privileges, not the full policy behavior. Never hand n8n a Supabase service-role key.

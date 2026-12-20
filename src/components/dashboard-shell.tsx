@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const navigation = [
   { label: "Overview", icon: "◫" },
@@ -42,7 +43,19 @@ function NavLink({
   );
 }
 
-export function DashboardShell() {
+export function DashboardShell({
+  workspaceName,
+  userEmail,
+  role,
+  todayLabel,
+  monthLabel,
+}: {
+  workspaceName: string;
+  userEmail: string;
+  role: string;
+  todayLabel: string;
+  monthLabel: string;
+}) {
   const [active, setActive] = useState("Overview");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -57,14 +70,14 @@ export function DashboardShell() {
       </div>
       <div className="px-4 pt-6">
         <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Workspace</p>
-        <button type="button" className="mb-6 flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left hover:bg-slate-50">
+        <div className="mb-6 flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-xs font-bold text-amber-800">S</div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-slate-800">Sample Store</p>
-            <p className="mt-0.5 text-[10px] text-slate-400">Pilot workspace</p>
+            <p className="truncate text-xs font-semibold text-slate-800">{workspaceName}</p>
+            <p className="mt-0.5 text-[10px] capitalize text-slate-500">Business workspace · {role}</p>
           </div>
-          <span className="text-xs text-slate-400">⌄</span>
-        </button>
+          <span className="rounded-full bg-brand-soft px-2 py-1 text-[9px] font-semibold capitalize text-brand">{role}</span>
+        </div>
         <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Manage</p>
         <nav className="space-y-1" aria-label="Main navigation">
           {navigation.map((item) => (
@@ -82,17 +95,17 @@ export function DashboardShell() {
         <div className="rounded-xl bg-slate-50 p-3">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-amber-400" />
-            <p className="text-xs font-semibold text-slate-700">Demo environment</p>
+            <p className="text-xs font-semibold text-slate-700">Workspace connected</p>
           </div>
           <p className="mt-1.5 text-[11px] leading-5 text-slate-500">Connect your business accounts to activate live data.</p>
         </div>
         <div className="mt-4 flex items-center gap-3 px-1">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600">ES</div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-slate-800">Workspace owner</p>
-            <p className="text-[10px] text-slate-400">Administrator</p>
+            <p className="truncate text-xs font-semibold text-slate-800">{userEmail || "Account"}</p>
+            <p className="text-[10px] capitalize text-slate-400">{role}</p>
           </div>
-          <span className="text-slate-400">•••</span>
+          <SignOutButton />
         </div>
       </div>
     </aside>
@@ -113,13 +126,13 @@ export function DashboardShell() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="hidden rounded-full border border-slate-200 px-3 py-1.5 text-[11px] font-medium text-slate-500 sm:inline-flex">Dec 2026 · Demo data</span>
+              <span className="hidden rounded-full border border-slate-200 px-3 py-1.5 text-[11px] font-medium text-slate-500 sm:inline-flex">{monthLabel} · Demo data</span>
               <button type="button" aria-label="Notifications" className="relative rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50">♧<span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand" /></button>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-brand">ES</div>
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-brand">{(userEmail || "U").slice(0, 1).toUpperCase()}</div>
             </div>
           </header>
           <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-10">
-            {active === "Overview" ? <Overview /> : <SectionPlaceholder section={active} />}
+            {active === "Overview" ? <Overview todayLabel={todayLabel} /> : <SectionPlaceholder section={active} />}
           </div>
         </main>
       </div>
@@ -127,12 +140,12 @@ export function DashboardShell() {
   );
 }
 
-function Overview() {
+function Overview({ todayLabel }: { todayLabel: string }) {
   return (
     <>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brand">Friday, December 18, 2026</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brand">{todayLabel}</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-[30px]">Good morning. Here&apos;s your business pulse.</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Your growth, conversations and sales operations will come together here as you connect your business.</p>
         </div>

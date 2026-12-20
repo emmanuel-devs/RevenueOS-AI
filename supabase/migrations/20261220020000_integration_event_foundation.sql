@@ -28,7 +28,7 @@ create table public.integration_events (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
   integration_connection_id uuid,
-  event_type text not null check (event_type ~ '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$'),
+  event_type text not null check (event_type ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'),
   event_version integer not null default 1 check (event_version > 0),
   source_system text not null check (source_system ~ '^[a-z][a-z0-9_]{1,47}$'),
   source_event_id text,
@@ -41,7 +41,7 @@ create table public.integration_events (
   accepted_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
   unique (organization_id, id),
-  unique (source_system, source_dedupe_key),
+  unique (organization_id, source_system, source_dedupe_key),
   unique (organization_id, idempotency_key),
   foreign key (organization_id, integration_connection_id)
     references public.integration_connections(organization_id, id)
@@ -110,8 +110,8 @@ create table public.event_inbox (
   received_at timestamptz not null default now(),
   completed_at timestamptz,
   last_error_code text,
-  unique (consumer_name, event_id),
-  unique (consumer_name, idempotency_key),
+  unique (organization_id, consumer_name, event_id),
+  unique (organization_id, consumer_name, idempotency_key),
   foreign key (organization_id, event_id)
     references public.integration_events(organization_id, id)
     on delete cascade

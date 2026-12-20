@@ -81,4 +81,4 @@ The n8n image is pinned using `N8N_VERSION` in `.env`. Before upgrading, back up
 
 ## Secure event receiver workflow
 
-Import `workflows/revenueos-secure-event-receiver.json` for the local application-to-n8n transport bridge. See `n8n/README.md`'s [local receiver instructions](README.md) and the workflow export's accompanying setup guidance in `docs/EVENT-INGRESS-SERVICE.md`. The Next.js receipt endpoint remains the authoritative HMAC verifier; n8n forwards the raw binary body and signature headers unchanged. Keep the workflow inactive until the local integration test is ready.
+Import `workflows/revenueos-secure-event-receiver.json` for the local application-to-n8n transport bridge. See `n8n/README.md`'s [local receiver instructions](README.md) and the workflow export's accompanying setup guidance in `docs/EVENT-INGRESS-SERVICE.md`. The Next.js receipt endpoint is the sole authoritative HMAC verifier; n8n forwards the raw binary body and signature headers unchanged. The workflow is committed but not yet imported or integration-tested locally. Keep it inactive until the local integration test is ready.

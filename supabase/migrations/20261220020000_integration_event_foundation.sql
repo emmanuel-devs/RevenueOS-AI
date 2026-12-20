@@ -136,7 +136,7 @@ create table public.automation_runs (
   updated_at timestamptz not null default now(),
   foreign key (organization_id, event_id)
     references public.integration_events(organization_id, id)
-    on delete set null
+    on delete cascade
 );
 
 create unique index automation_runs_n8n_execution_unique

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 const EVENT_TYPE_PATTERN = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 const SOURCE_PATTERN = /^[a-z][a-z0-9_]{1,47}$/;
@@ -53,7 +54,10 @@ function validateInput(input: ProviderEventInput): boolean {
 export async function acceptProviderEvent(input: ProviderEventInput): Promise<EventAcceptance> {
   if (!validateInput(input)) return { accepted: false, code: "invalid_event" };
 
-  const supabase = createAdminClient();
+  // The repository does not yet contain generated Supabase Database types.
+  // Keep this compatibility cast scoped to this server-only service until they are generated.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const supabase = createAdminClient() as SupabaseClient<any>;
   const { data: integration, error: integrationError } = await supabase
     .from("integration_connections")
     .select("id, organization_id, status")

@@ -36,6 +36,12 @@ The dispatcher signs the exact JSON request body with HMAC-SHA256 over `timestam
 
 A 2xx response means only that n8n accepted the webhook. It does not mean the workflow completed. A timeout is an unknown outcome; the same event may be delivered again, so the receiver must be idempotent. The dispatcher uses a 10-second request timeout, records safe error categories, and does not include secrets or raw provider payloads in diagnostic messages. Accepted delivery is marked delivered using the fenced lease. A queued `automation_runs` record is added as operational metadata; workflow completion tracking is a later callback/integration.
 
+## Trusted outbox dispatch trigger
+
+`POST /api/internal/events/dispatch` is a server-to-server trigger for one bounded batch of up to 20 events. It requires an `Authorization: Bearer <secret>` header, compares the supplied token in constant time, and fails closed when `OUTBOX_DISPATCH_SECRET` is missing or shorter than 32 characters. It returns only a safe batch summary and does not expose database or provider error details. The route is not intended for browsers or direct public use; invoke it only from a trusted scheduler or worker over HTTPS in deployed environments. The dispatch secret is separate from `N8N_EVENT_WEBHOOK_SECRET` and must never be placed in n8n workflow data or client-side code.
+
+The endpoint and its authorization/failure paths have automated tests. A scheduler is not configured yet; do not treat this endpoint as a recurring worker until a trusted scheduler is selected and its authentication, cadence, timeout and overlap behavior are verified.
+
 ## Local configuration
 
 Copy the optional dispatcher variables from `.env.example` into the ignored local `.env.local` only when configuring the local receiver. Do not paste secrets into chat or commit them. Restart the Next.js process after environment changes. The local n8n editor is reachable only while the laptop and Docker Desktop are running and is not externally accessible by default.
@@ -43,7 +49,7 @@ Copy the optional dispatcher variables from `.env.example` into the ignored loca
 ## Remaining work before production
 
 - Hosted outbox migration, permissions, RLS, lease constraint, 7 transactional lifecycle assertions and simultaneous two-worker claim test are verified.
-- Implement a trusted scheduler/worker invocation with authentication and bounded execution; no public route currently invokes the dispatcher.
+- Configure and verify a trusted scheduler/worker invocation for the authenticated bounded dispatch endpoint; scheduler cadence, timeout, overlap behavior and operational monitoring remain outstanding.
 - Build and test the local n8n webhook workflow: capture raw request body, verify HMAC-SHA256 over `timestamp.body` with constant-time comparison and a 5-minute tolerance, then forward the unchanged body and signature headers to the Next.js receipt endpoint. Keep the shared secret in the n8n server environment, not workflow JSON.
 - Implement provider-specific webhook routes, raw-body signature verification, handshakes and integration-account lifecycle.
 - Add durable dispatch audit/alerts, dead-letter inspection and authorized replay.

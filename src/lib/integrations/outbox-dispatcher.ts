@@ -4,7 +4,6 @@ import { createHmac } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const MAX_ATTEMPTS = 5;
 const DEFAULT_BATCH_SIZE = 20;
 const REQUEST_TIMEOUT_MS = 10_000;
 

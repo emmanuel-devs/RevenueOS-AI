@@ -1,6 +1,6 @@
 # Event ingress and outbox dispatch services
 
-**Status:** Event acceptance and an initial outbox dispatcher implementation are committed. Provider-specific webhook adapters, n8n-side signature verification, operational scheduling and hosted SQL verification remain outstanding. This is not production-ready ingress.
+**Status:** Event acceptance, fenced outbox dispatch and hosted outbox verification are complete. A signed internal event-receipt endpoint with timestamp/HMAC verification, canonical database lookup and idempotent inbox persistence is implemented with automated tests. The local n8n webhook workflow, trusted scheduler, provider-specific webhook adapters and end-to-end local integration test remain outstanding. This is not production-ready ingress.
 
 ## Server-only boundary
 
@@ -32,7 +32,7 @@ Required server environment:
 - `N8N_EVENT_WEBHOOK_URL`: dedicated n8n webhook URL. HTTPS is required except loopback HTTP for local development.
 - `N8N_EVENT_WEBHOOK_SECRET`: independent high-entropy secret of at least 32 characters. Never reuse provider credentials or expose this value to a browser.
 
-The dispatcher signs the exact JSON request body with HMAC-SHA256 over `timestamp.body`, sending `x-revenueos-timestamp`, `x-revenueos-signature: sha256=...`, `x-revenueos-event-id` and `idempotency-key`. The n8n receiver must verify the signature against the exact raw body, enforce a narrow timestamp tolerance, and deduplicate by immutable event ID/idempotency key before doing work. That receiver-side verifier and workflow are not implemented yet; do not point the dispatcher at an unverified webhook.
+The dispatcher signs the exact JSON request body with HMAC-SHA256 over `timestamp.body`, sending `x-revenueos-timestamp`, `x-revenueos-signature: sha256=...`, `x-revenueos-event-id` and `idempotency-key`. The receiver boundary is implemented at `POST /api/internal/events/receive`. It verifies the HMAC over the exact raw body with a 5-minute timestamp tolerance, checks the event ID and idempotency headers, reloads the canonical event and tenant from Supabase, and writes a unique `event_inbox` receipt. Duplicate and concurrent deliveries are treated as accepted no-ops. Unit tests cover invalid signatures, stale timestamps, header/envelope mismatch, missing events, first receipt, duplicate receipt and persistence failure. The n8n workflow still needs to verify the original raw body before forwarding the unchanged body and signature headers to this endpoint; do not point the dispatcher at a workflow until that verifier exists.
 
 A 2xx response means only that n8n accepted the webhook. It does not mean the workflow completed. A timeout is an unknown outcome; the same event may be delivered again, so the receiver must be idempotent. The dispatcher uses a 10-second request timeout, records safe error categories, and does not include secrets or raw provider payloads in diagnostic messages. Accepted delivery is marked delivered using the fenced lease. A queued `automation_runs` record is added as operational metadata; workflow completion tracking is a later callback/integration.
 
@@ -42,9 +42,9 @@ Copy the optional dispatcher variables from `.env.example` into the ignored loca
 
 ## Remaining work before production
 
-- Apply and verify the fenced outbox migration against hosted Supabase, including concurrent claim, stale lease, stale token, retry schedule and max-attempt tests.
+- Hosted outbox migration, permissions, RLS, lease constraint, 7 transactional lifecycle assertions and simultaneous two-worker claim test are verified.
 - Implement a trusted scheduler/worker invocation with authentication and bounded execution; no public route currently invokes the dispatcher.
-- Implement n8n raw-body HMAC verification, timestamp tolerance, replay/deduplication and a real workflow endpoint.
+- Build and test the local n8n webhook workflow: capture raw request body, verify HMAC-SHA256 over `timestamp.body` with constant-time comparison and a 5-minute tolerance, then forward the unchanged body and signature headers to the Next.js receipt endpoint. Keep the shared secret in the n8n server environment, not workflow JSON.
 - Implement provider-specific webhook routes, raw-body signature verification, handshakes and integration-account lifecycle.
 - Add durable dispatch audit/alerts, dead-letter inspection and authorized replay.
 - Add authenticated workflow completion callbacks and reconciliation for ambiguous delivery outcomes.

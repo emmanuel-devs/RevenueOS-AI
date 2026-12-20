@@ -21,7 +21,7 @@ The underlying platform is intended to support multiple businesses through tenan
 - **Web application:** Next.js 15, React 19, TypeScript
 - **UI:** Tailwind CSS 3
 - **Database and authentication:** Supabase / PostgreSQL
-- **Workflow orchestration:** n8n (development environment is the next foundation task)
+- **Workflow orchestration:** n8n (local Docker Compose development environment verified)
 - **AI services:** OpenAI API, behind server-side application interfaces
 - **Advertising and messaging:** Meta Marketing API and WhatsApp Cloud API
 - **Payments:** Paystack and/or Flutterwave, with server-side verification
@@ -107,7 +107,7 @@ scripts/
 
 ## Local n8n development
 
-The local n8n + PostgreSQL stack is documented in [n8n/README.md](n8n/README.md). It uses Docker Compose, persistent named volumes, a dedicated database, and localhost-only editor access. Create `n8n/.env` from `n8n/.env.example` before starting it. Never commit the generated secrets file.
+The local n8n + PostgreSQL stack is documented in [n8n/README.md](n8n/README.md). It uses Docker Compose, persistent named volumes, a dedicated database, and localhost-only editor access. Local startup, a basic workflow execution, and account/workflow persistence across restart have been verified. Create `n8n/.env` from `n8n/.env.example` before starting it. Never commit the generated secrets file.
 
 ## Core principles
 

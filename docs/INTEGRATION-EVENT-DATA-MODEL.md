@@ -1,7 +1,7 @@
 # Integration event foundation — database schema
 
 **Migrations:** `20261220020000_integration_event_foundation.sql`, `20261220032000_fix_event_type_validation.sql`
-**Status:** Both migrations applied and synchronized with hosted Supabase. RLS enablement/grant inspection and functional event, outbox, validation and idempotency checks passed. Runtime authenticated cross-tenant policy tests remain outstanding.
+**Status:** Complete — both migrations are applied and synchronized with hosted Supabase. SQL validation, outbox, deduplication and idempotency checks passed. Runtime authenticated tenant-isolation tests passed 20/20 checks across all five tables using two temporary owner accounts. Each account could read its own organization's records and received zero rows for the other organization's records. Temporary test organizations and Auth users were deleted.
 
 ## Tables
 
@@ -16,7 +16,7 @@
 ## Security model
 
 - Every table has `organization_id` and RLS enabled.
-- Authenticated owner/admin roles can read operational metadata for their own organization only.
+- Authenticated owner/admin roles can read operational metadata for their own organization only. Runtime tests verified owner isolation for all five tables in both directions (20/20 checks).
 - Authenticated browser roles have no insert, update or delete grants on these tables.
 - Trusted server-side service operations use the Supabase service role only inside protected server environments. It must never be exposed to a browser or placed in n8n workflow payloads.
 - Composite foreign keys prevent an event, connection, inbox receipt, outbox row or automation run from associating records across organizations.
@@ -39,4 +39,4 @@ Event types use lowercase dotted names such as `sales.order.created`. The follow
 
 This migration is a storage foundation, not a working event dispatcher. It does not yet implement provider signature verification, webhook routes, tenant resolution from provider account IDs, a polling/claim worker, bounded retry scheduling, dead-letter alerting, replay authorization, or narrow application callback endpoints. Do not send real provider webhooks to it yet.
 
-Before production, add a least-privilege server-side event service (or narrowly scoped database functions), transactional state-change + outbox emission, safe outbox claiming/locking, bounded retry/backoff, stale-lock recovery, replay controls and automated tests. Runtime authenticated cross-tenant policy tests for these five tables are still required; the completed RLS/grant inspection verified enablement and privileges, not the full policy behavior. Never hand n8n a Supabase service-role key.
+Before production, add a least-privilege server-side event service (or narrowly scoped database functions), transactional state-change + outbox emission, safe outbox claiming/locking, bounded retry/backoff, stale-lock recovery, replay controls and automated tests. Runtime authenticated cross-tenant policy tests for these five tables passed 20/20 checks. The tests used two temporary owner accounts and separate organizations, verified own-tenant reads and cross-tenant denial for every table, then removed the temporary organizations and Auth users. Never hand n8n a Supabase service-role key.

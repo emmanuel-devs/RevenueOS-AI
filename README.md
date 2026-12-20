@@ -126,4 +126,4 @@ The local n8n + PostgreSQL stack is documented in [n8n/README.md](n8n/README.md)
 
 **Verification:** Initial two-user RLS test suite passed 8/8 checks. Local signup, email confirmation, sign-in, workspace creation, session persistence and dashboard smoke tests passed. The latest production build passed, including lint and TypeScript validation. These checks cover the current foundation only; they do not certify future tables, integrations or production deployment.
 
-See [the project roadmap](docs/PROJECT-ROADMAP.md) and [the architecture overview](docs/ARCHITECTURE.md).
+See [the project roadmap](docs/PROJECT-ROADMAP.md), [the architecture overview](docs/ARCHITECTURE.md), [the n8n integration contract](docs/N8N-INTEGRATION-CONTRACT.md), and [Architecture Decision Records](docs/DECISIONS.md).

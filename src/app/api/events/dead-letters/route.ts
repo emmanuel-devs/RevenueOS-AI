@@ -82,7 +82,7 @@ export async function GET(): Promise<NextResponse> {
 /** Requeues one dead-letter event through a service-role-only atomic RPC. */
 export async function POST(request: Request): Promise<NextResponse> {
   const access = await getAuthorizedWorkspace();
-  if ("error" in access) return access.error;
+  if (!access.ok) return access.response;
 
   let body: unknown;
   try {

@@ -13,7 +13,7 @@ async function getAuthorizedWorkspace() {
   const supabase = await createClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
   if (claimsError || !claimsData?.claims?.sub) {
-    return { error: jsonError(401, "unauthorized") } as const;
+    return { ok: false as const, response: jsonError(401, "unauthorized") };
   }
 
   const userId = claimsData.claims.sub;
@@ -24,24 +24,24 @@ async function getAuthorizedWorkspace() {
     .order("created_at", { ascending: true })
     .limit(1);
 
-  if (membershipError) return { error: jsonError(503, "workspace_lookup_failed") } as const;
+  if (membershipError) return { ok: false as const, response: jsonError(503, "workspace_lookup_failed") };
   const membership = memberships?.[0];
   if (!membership?.organization_id) {
-    return { error: jsonError(403, "workspace_required") } as const;
+    return { ok: false as const, response: jsonError(403, "workspace_required") };
   }
 
   const role = String(membership.role ?? "").toLowerCase();
   if (role !== "owner" && role !== "admin") {
-    return { error: jsonError(403, "insufficient_role") } as const;
+    return { ok: false as const, response: jsonError(403, "insufficient_role") };
   }
 
-  return { supabase, userId, organizationId: membership.organization_id } as const;
+  return { ok: true as const, supabase, userId, organizationId: membership.organization_id };
 }
 
 /** Lists safe dead-letter metadata for the caller's own workspace only. */
 export async function GET(): Promise<NextResponse> {
   const access = await getAuthorizedWorkspace();
-  if ("error" in access) return access.error;
+  if (!access.ok) return access.response;
 
   const { data: outboxRows, error: outboxError } = await access.supabase
     .from("event_outbox")

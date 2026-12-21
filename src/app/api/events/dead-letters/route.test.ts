@@ -50,6 +50,10 @@ vi.mock("@/lib/supabase/admin", () => ({
 
 import { GET, POST } from "./route";
 
+// Explicit handler signatures prevent Vitest mock inference from widening responses.
+const getDeadLetters = GET as () => Promise<Response>;
+const postDeadLetter = POST as (request: Request) => Promise<Response>;
+
 const ownerMembership = [{ organization_id: "org-trusted", role: "owner" }];
 const validOutboxId = "a12b3456-7890-4123-8123-123456789abc";
 
@@ -87,17 +91,17 @@ describe("/api/events/dead-letters", () => {
 
   it("rejects unauthenticated queue inspection", async () => {
     mocks.getClaims.mockResolvedValue({ data: { claims: null }, error: new Error("no session") });
-    expect((await GET()).status).toBe(401);
+    expect((await getDeadLetters()).status).toBe(401);
   });
 
   it("rejects ordinary members before reading the queue", async () => {
     mocks.membershipLimit.mockResolvedValue({ data: [{ organization_id: "org-trusted", role: "operator" }], error: null });
-    expect((await GET()).status).toBe(403);
+    expect((await getDeadLetters()).status).toBe(403);
     expect(mocks.outboxLimit).not.toHaveBeenCalled();
   });
 
   it("lists only the authenticated workspace's dead-letter metadata", async () => {
-    const response = await GET();
+    const response = await getDeadLetters();
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(body.records).toHaveLength(1);
@@ -106,13 +110,13 @@ describe("/api/events/dead-letters", () => {
   });
 
   it("rejects malformed replay identifiers", async () => {
-    const response = await POST(request({ outboxId: "not-a-uuid" }));
+    const response = await postDeadLetter(request({ outboxId: "not-a-uuid" }));
     expect(response.status).toBe(400);
     expect(mocks.replayRpc).not.toHaveBeenCalled();
   });
 
   it("passes only server-derived tenant and actor identity to the atomic replay RPC", async () => {
-    const response = await POST(request({ outboxId: validOutboxId, organizationId: "attacker-org", actorUserId: "attacker" }));
+    const response = await postDeadLetter(request({ outboxId: validOutboxId, organizationId: "attacker-org", actorUserId: "attacker" }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ accepted: true, outboxId: validOutboxId });
     expect(mocks.replayRpc).toHaveBeenCalledWith("replay_dead_letter_event", {
@@ -124,12 +128,12 @@ describe("/api/events/dead-letters", () => {
 
   it("returns conflict when the row is no longer dead-lettered", async () => {
     mocks.replayRpc.mockResolvedValue({ data: false, error: null });
-    expect((await POST(request({ outboxId: validOutboxId }))).status).toBe(409);
+    expect((await postDeadLetter(request({ outboxId: validOutboxId }))).status).toBe(409);
   });
 
   it("does not expose database errors", async () => {
     mocks.replayRpc.mockResolvedValue({ data: null, error: new Error("private database detail") });
-    const response = await POST(request({ outboxId: validOutboxId }));
+    const response = await postDeadLetter(request({ outboxId: validOutboxId }));
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "replay_unavailable" });
   });

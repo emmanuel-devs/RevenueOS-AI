@@ -81,6 +81,7 @@ begin
     or char_length(trim(p_execution_id)) not between 1 and 255
     or p_workflow_name is null
     or char_length(trim(p_workflow_name)) not between 1 and 160
+    or p_status is null
     or p_status not in ('running', 'succeeded', 'failed')
   then
     raise exception 'invalid workflow callback arguments'
@@ -89,6 +90,8 @@ begin
 
   if (p_status = 'running' and p_finished_at is not null)
     or (p_status in ('succeeded', 'failed') and p_finished_at is null)
+    or (p_started_at is not null and p_finished_at is not null
+      and p_started_at > p_finished_at)
   then
     raise exception 'invalid workflow callback timestamps'
       using errcode = '22023';

@@ -104,7 +104,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const admin = createAdminClient();
   // The generated Supabase client schema does not yet include this migration RPC.
   // Keep the narrow signature local rather than weakening the client globally.
-  const replayRpc = admin.rpc as unknown as (
+  const replayRpc = admin.rpc.bind(admin) as unknown as (
     functionName: "replay_dead_letter_event",
     args: {
       p_organization_id: string;

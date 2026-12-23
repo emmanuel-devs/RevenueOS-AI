@@ -43,9 +43,10 @@ function setupClient(options?: {
     return { data: null, error: { message: "unexpected rpc" } };
   });
   const insert = vi.fn(async () => ({ data: null, error: null }));
-  const from = vi.fn(() => ({ insert }));
+  const upsert = vi.fn(async () => ({ data: null, error: null }));
+  const from = vi.fn(() => ({ insert, upsert }));
   vi.mocked(createAdminClient).mockReturnValue({ rpc, from } as never);
-  return { rpc, insert };
+  return { rpc, insert, upsert };
 }
 
 describe("dispatchOutboxBatch", () => {
@@ -70,7 +71,7 @@ describe("dispatchOutboxBatch", () => {
   });
 
   it("claims, signs and delivers an event, then completes its fenced lease", async () => {
-    const { rpc, insert } = setupClient();
+    const { rpc, insert, upsert } = setupClient();
     vi.mocked(fetch).mockResolvedValue(new Response("accepted", { status: 202 }));
 
     const result = await dispatchOutboxBatch(10);
@@ -95,6 +96,12 @@ describe("dispatchOutboxBatch", () => {
       p_outbox_id: "outbox-1",
       p_lease_token: "lease-1",
     });
+    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({
+      organization_id: "org-1",
+      event_id: "event-1",
+      workflow_name: "revenueos-event-ingress",
+      status: "accepted",
+    }), { onConflict: "organization_id,event_id", ignoreDuplicates: true });
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({
       organization_id: "org-1",
       event_id: "event-1",

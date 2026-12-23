@@ -158,7 +158,20 @@ export async function dispatchOutboxBatch(batchSize = DEFAULT_BATCH_SIZE): Promi
         continue;
       }
 
-      // Record that n8n accepted the event; workflow completion is tracked separately.
+      // Seed a workflow execution row after n8n accepts the webhook. A fast callback
+      // may race this write and create the row first; ignoreDuplicates preserves its
+      // more advanced status in that case.
+      const { error: executionError } = await supabase.from("workflow_executions").upsert({
+        organization_id: event.organization_id,
+        event_id: event.event_id,
+        workflow_name: "revenueos-event-ingress",
+        status: "accepted",
+      }, {
+        onConflict: "organization_id,event_id",
+        ignoreDuplicates: true,
+      });
+
+      // Keep the legacy operational run record during migration of dashboard reporting.
       const { error: runError } = await supabase.from("automation_runs").insert({
         organization_id: event.organization_id,
         event_id: event.event_id,
@@ -167,9 +180,9 @@ export async function dispatchOutboxBatch(batchSize = DEFAULT_BATCH_SIZE): Promi
         attempt_count: event.attempt_count,
       });
 
-      if (runError) {
+      if (executionError || runError) {
         // Delivery is already acknowledged. Do not redeliver solely because telemetry failed.
-        // Operational reconciliation can identify the event by its immutable event_id.
+        // The reconciliation path and event ID remain available for diagnosis.
       }
 
       summary.delivered += 1;

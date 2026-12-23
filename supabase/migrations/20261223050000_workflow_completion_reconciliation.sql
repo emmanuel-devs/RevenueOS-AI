@@ -43,7 +43,7 @@ create policy "organization admins can read workflow executions"
 on public.workflow_executions for select to authenticated
 using (public.has_org_role(organization_id, array['owner', 'admin']));
 
-revoke all on public.workflow_executions from anon, authenticated;
+revoke all on public.workflow_executions from public, anon, authenticated;
 grant select on public.workflow_executions to authenticated;
 grant all on public.workflow_executions to service_role;
 
@@ -189,7 +189,7 @@ begin
       error_code = 'workflow_callback_timeout',
       updated_at = now()
   where status in ('accepted', 'running')
-    and accepted_at < now() - make_interval(mins => v_timeout_minutes);
+    and coalesce(started_at, accepted_at) < now() - make_interval(mins => v_timeout_minutes);
 
   get diagnostics v_count = row_count;
   return v_count;
